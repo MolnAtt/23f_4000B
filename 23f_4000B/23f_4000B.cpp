@@ -3,6 +3,8 @@
 #include <iostream>
 #include <vector>
 #include <unordered_map>
+#include <stack>
+
 
 using namespace std;
 
@@ -30,9 +32,7 @@ public:
 	}
 	~Tanulo(){}
 
-	int indexe() {
-		return this->sorszam - 1;
-	}
+
 };
 
 //unordered_map<string, int> indexe; // a szótár a nevek sorszámának visszakereséséhez.
@@ -132,6 +132,52 @@ bool baratok_e(string nev1, string nev2, vector<vector<int>> kapcsolatok, unorde
 	return false; // ha nem találtuk meg, akkor nem barátok
 }
 
+int megszamol(string nev, vector<vector<int>> kapcsolatok, unordered_map<string, int> indexe) {
+
+	int start = indexe[nev];
+
+	stack<int> tennivalok;
+
+	tennivalok.push(start);
+
+
+	int db = 0;
+
+
+	// 3 szín: feldolgozatlan
+	const int fekete = 0;  // nem is láttuk még soha
+	const int kek = 1;     // sorban áll / veremben áll
+	const int zold = 2;    // készen vagyunk
+
+	vector<int> szinezes(kapcsolatok.size(), fekete);
+
+
+	while (!tennivalok.empty())
+	{
+		// levesszük a tennivalót
+		int tennivalo = tennivalok.top();
+		tennivalok.pop();
+
+		// feldolgozzuk a tennivalót
+		db++;
+		szinezes[tennivalo] = zold;
+
+		// új tennivalókat veszünk fel
+
+
+		// ciklus
+		for (auto& szomszed : kapcsolatok[tennivalo] )
+		{
+			if (szinezes[szomszed] == fekete)
+			{
+				tennivalok.push(szomszed);
+				szinezes[szomszed] = kek;
+			}
+		}
+	}
+	return db;
+}
+
 int main()
 {
 
@@ -155,5 +201,12 @@ int main()
 	
 	cout << "1. feladat: Vagd Alma és Parady Csoma barátok-e?\n";
 
-	cout << baratok_e("Vagd Alma", "Parady Csoma", kapcsolatok, indexe);
+	cout << baratok_e("Vagd Alma", "Parady Csoma", kapcsolatok, indexe) << "\n";
+
+	cout << "Szüre Tibor buliba hívja a barátait, méghozzá úgy, hogy ők is hívják meg minden barátukat, és így tovább. Hányan lesznek végülis a buliban?\n";
+
+	cout << megszamol("Szure Tibor", kapcsolatok, indexe) << "\n";
+
+
+
 }
