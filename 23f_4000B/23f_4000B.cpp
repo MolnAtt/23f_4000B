@@ -4,6 +4,7 @@
 #include <vector>
 #include <unordered_map>
 #include <stack>
+#include <queue>
 
 
 using namespace std;
@@ -166,7 +167,7 @@ int megszamol(string nev, vector<vector<int>> kapcsolatok, unordered_map<string,
 
 
 		// ciklus
-		for (auto& szomszed : kapcsolatok[tennivalo] )
+		for (auto& szomszed : kapcsolatok[tennivalo])
 		{
 			if (szinezes[szomszed] == fekete)
 			{
@@ -176,6 +177,56 @@ int megszamol(string nev, vector<vector<int>> kapcsolatok, unordered_map<string,
 		}
 	}
 	return db;
+}
+
+vector<int> legrovidebb_ut(string honnan_nev, string hova_nev, vector<vector<int>> kapcsolatok, unordered_map<string, int> indexe) {
+
+	int start = indexe[honnan_nev];
+	int end = indexe[hova_nev];
+
+	queue<int> tennivalok; // sor kell legyen, mert a legrövidebb út csak sorral működik!
+
+	tennivalok.push(start);
+
+	vector<int> honnan(kapcsolatok.size(), -1); // a csúcsok 0-ától számozódnak, tehát egy ettől különböző elemmel kell feltölteni a honnan vektort.
+
+	// 3 szín: feldolgozatlan
+	const int fekete = 0;  // nem is láttuk még soha
+	const int kek = 1;     // sorban áll / veremben áll
+	const int zold = 2;    // készen vagyunk
+
+	vector<int> szinezes(kapcsolatok.size(), fekete);
+
+
+	while (!tennivalok.empty())
+	{
+		// levesszük a tennivalót
+		int tennivalo = tennivalok.front();
+		tennivalok.pop();
+
+		// feldolgozzuk a tennivalót
+
+		if (tennivalo == end)
+		{
+			return legrovidebb_ut_kiszamitasa(honnan);
+		}
+		szinezes[tennivalo] = zold;
+
+		// új tennivalókat veszünk fel
+
+
+		// ciklus : itt látni rá az élekre! Arra, hogy ki honnan jött!
+		for (auto& szomszed : kapcsolatok[tennivalo])
+		{
+			if (szinezes[szomszed] == fekete)
+			{
+				tennivalok.push(szomszed);
+				szinezes[szomszed] = kek;
+				honnan[szomszed] = tennivalo;  // itt címkézzük fel, hogy kit honnan értünk el ELŐSZÖR (először, mert az if-ben van!)
+			}
+		}
+	}
+	return vector<int>(); // nem találtuk meg a célt
 }
 
 int main()
